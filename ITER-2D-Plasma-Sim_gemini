@@ -1,0 +1,48 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# --- 1. Physics Constants ---
+e = 1.602e-19
+me = 9.109e-31
+eps0 = 8.854e-12
+kb = 1.38e-23  # Boltzmann constant
+
+# --- 2. ITER Geometry & Grid ---
+R0 = 6.2  # Major radius (m)
+a = 2.0   # Minor radius (m)
+res = 150
+x = np.linspace(R0 - a, R0 + a, res) # Radial position R
+y = np.linspace(-a, a, res)          # Vertical position Z
+R, Z = np.meshgrid(x, y)
+
+# Radial distance from the magnetic axis
+rho = np.sqrt((R - R0)**2 + Z**2)
+mask = rho <= a  # Keep only points inside the plasma
+
+# --- 3. Introduce Te, ne, and B ---
+# Using standard ITER profiles
+ne = np.where(mask, 1e20 * (1 - (rho/a)**2), 1e17) # Density (m^-3)
+Te_ev = np.where(mask, 15000 * (1 - (rho/a)**2), 10) # Temp (eV)
+B = np.where(mask, 5.3 * (R0 / R), 0) # Magnetic field gradient B ~ 1/R
+
+# --- 4. Plasma Frequencies ---
+# Electron Plasma Frequency (Hz)
+f_pe = np.sqrt((ne * e**2) / (me * eps0)) / (2 * np.pi)
+
+# Electron Cyclotron Frequency (Hz) - how fast they spin around B lines
+f_ce = (e * B) / (me * 2 * np.pi)
+
+# --- 5. Visualization ---
+plt.figure(figsize=(12, 5))
+plt.subplot(1, 2, 1)
+plt.pcolormesh(R, Z, ne, cmap='plasma', shading='auto')
+plt.title("Electron Density $n_e$ (m$^{-3}$)")
+plt.colorbar(label="Density")
+
+plt.subplot(1, 2, 2)
+plt.pcolormesh(R, Z, f_pe / 1e9, cmap='viridis', shading='auto')
+plt.title("Plasma Frequency $f_{pe}$ (GHz)")
+plt.colorbar(label="Frequency (GHz)")
+plt.tight_layout()
+plt.show()
+print("acabou")
